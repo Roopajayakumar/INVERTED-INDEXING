@@ -1,1 +1,15 @@
-apple banana mango
+#apple,mango,orange,banana#
+#mango,apple,grape,cherry#
+#orange,banana,lemon,kiwi#
+#apple,mango,papaya,grape#
+#banana,cherry,orange#
+#grape,apple,watermelon#
+#mango,pineapple,lemon#
+#kiwi,banana,strawberry#
+#apple,orange,mango#
+#cherry,papaya,grape#
+#watermelon,banana,apple#
+#lemon,mango,kiwi#
+#pineapple,orange,grape#
+#strawberry,apple,banana#
+#papaya,mango,cherry#
