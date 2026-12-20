@@ -1,11 +1,12 @@
-
 #include "index.h"
 
 void create_database(Dlist *head, hash_t *arr, int size)
 {
     Dlist *temp = head;
     FILE *fp;
-    char word[10];
+
+    char line[200];
+    char word[30];
     int index;
 
     main_t *main;
@@ -22,58 +23,36 @@ void create_database(Dlist *head, hash_t *arr, int size)
             continue;
         }
 
-        while (fscanf(fp, "%9s", word) == 1)
+        while (fgets(line, sizeof(line), fp))
         {
-            // Find hash index
-            if (word[0] >= 'a' && word[0] <= 'z')
-                index = word[0] % 97;
-            else if (word[0] >= 'A' && word[0] <= 'Z')
-                index = word[0] % 65;
-            else
-                index = 26;
+            char *token = strtok(line, "#,\r\n");
 
-            // First insertion
-            if (arr[index].main_node_link == NULL)
+            while (token != NULL)
             {
-                main = malloc(sizeof(main_t));
-                sub = malloc(sizeof(sub_t));
-
-                if (main == NULL || sub == NULL)
+                if (strlen(token) == 0)
                 {
-                    free(main);
-                    free(sub);
-                    fclose(fp);
-                    return;
+                    token = strtok(NULL, "#,\r\n");
+                    continue;
                 }
 
-                strcpy(main->word, word);
-                main->file_count = 1;
-                main->sub_link = sub;
-                main->main_link = NULL;
+                strcpy(word, token);
 
-                sub->word_count = 1;
-                strcpy(sub->file_name, temp->file_name);
-                sub->next_sublink = NULL;
+                /* Find hash index */
+                if (word[0] >= 'a' && word[0] <= 'z')
+                    index = word[0] % 97;
+                else if (word[0] >= 'A' && word[0] <= 'Z')
+                    index = word[0] % 65;
+                else
+                    index = 26;
 
-                arr[index].main_node_link = main;
-            }
-            else
-            {
-                main_t *mt = arr[index].main_node_link;
-                main_t *prev = NULL;
-
-                // Search for the word
-                while (mt != NULL)
+                if (index >= size)
                 {
-                    if (strcmp(mt->word, word) == 0)
-                        break;
-
-                    prev = mt;
-                    mt = mt->main_link;
+                    token = strtok(NULL, "#,\r\n");
+                    continue;
                 }
 
-                // Different word: create new main node
-                if (mt == NULL)
+                /* First insertion */
+                if (arr[index].main_node_link == NULL)
                 {
                     main = malloc(sizeof(main_t));
                     sub = malloc(sizeof(sub_t));
@@ -95,47 +74,92 @@ void create_database(Dlist *head, hash_t *arr, int size)
                     strcpy(sub->file_name, temp->file_name);
                     sub->next_sublink = NULL;
 
-                    prev->main_link = main;
+                    arr[index].main_node_link = main;
                 }
                 else
                 {
-                    // Same word found: search subnode
-                    sub_t *st = mt->sub_link;
-                    sub_t *sprev = NULL;
+                    main_t *mt = arr[index].main_node_link;
+                    main_t *prev = NULL;
 
-                    while (st != NULL)
+                    /* Search for the word */
+                    while (mt != NULL)
                     {
-                        if (strcmp(st->file_name, temp->file_name) == 0)
+                        if (strcmp(mt->word, word) == 0)
                             break;
 
-                        sprev = st;
-                        st = st->next_sublink;
+                        prev = mt;
+                        mt = mt->main_link;
                     }
 
-                    // Same word and same file
-                    if (st != NULL)
+                    /* Different word */
+                    if (mt == NULL)
                     {
-                        st->word_count++;
-                    }
-                    else
-                    {
-                        // Same word but different file
+                        main = malloc(sizeof(main_t));
                         sub = malloc(sizeof(sub_t));
 
-                        if (sub == NULL)
+                        if (main == NULL || sub == NULL)
                         {
+                            free(main);
+                            free(sub);
                             fclose(fp);
                             return;
                         }
+
+                        strcpy(main->word, word);
+                        main->file_count = 1;
+                        main->sub_link = sub;
+                        main->main_link = NULL;
 
                         sub->word_count = 1;
                         strcpy(sub->file_name, temp->file_name);
                         sub->next_sublink = NULL;
 
-                        sprev->next_sublink = sub;
-                        mt->file_count++;
+                        prev->main_link = main;
+                    }
+                    else
+                    {
+                        /* Same word: search subnode */
+                        sub_t *st = mt->sub_link;
+                        sub_t *sprev = NULL;
+
+                        while (st != NULL)
+                        {
+                            if (strcmp(st->file_name,
+                                       temp->file_name) == 0)
+                                break;
+
+                            sprev = st;
+                            st = st->next_sublink;
+                        }
+
+                        /* Same word and same file */
+                        if (st != NULL)
+                        {
+                            st->word_count++;
+                        }
+                        else
+                        {
+                            /* Same word, different file */
+                            sub = malloc(sizeof(sub_t));
+
+                            if (sub == NULL)
+                            {
+                                fclose(fp);
+                                return;
+                            }
+
+                            sub->word_count = 1;
+                            strcpy(sub->file_name,
+                                   temp->file_name);
+                            sub->next_sublink = NULL;
+
+                            sprev->next_sublink = sub;
+                            mt->file_count++;
+                        }
                     }
                 }
+
+                token = strtok(NULL, "#,\r\n");
             }
         }
 
