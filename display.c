@@ -1,11 +1,16 @@
+
 #include "index.h"
+
 void display_database(hash_t *arr, int size)
 {
     int i;
     main_t *temp;
     sub_t *stemp;
 
-    printf("Index\tWord\tFilecount\tFilename\tWordcount\n");
+    printf("%-10s %-20s %-15s %-20s %-15s\n",
+           "Index", "Word", "File Count", "File Name", "Word Count");
+
+    printf("--------------------------------------------------------------------------------\n");
 
     for (i = 0; i < size; i++)
     {
@@ -17,7 +22,7 @@ void display_database(hash_t *arr, int size)
 
             while (stemp != NULL)
             {
-                printf("%d\t%s\t%d\t\t%s\t\t%d\n",
+                printf("%-10d %-20s %-15d %-20s %-15d\n",
                        i,
                        temp->word,
                        temp->file_count,
