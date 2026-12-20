@@ -1,1 +1,15 @@
-apple apple apple mango
+#carrot,potato,tomato,onion#
+#brinjal,cabbage,carrot,beans#
+#potato,beetroot,onion,radish#
+#tomato,carrot,cucumber#
+#beans,peas,potato#
+#onion,garlic,ginger#
+#cabbage,cauliflower,carrot#
+#beetroot,radish,tomato#
+#pumpkin,potato,beans#
+#cucumber,onion,brinjal#
+#carrot,peas,cabbage#
+#garlic,tomato,potato#
+#radish,beans,beetroot#
+#cauliflower,onion,pumpkin#
+#brinjal,carrot,peas#
